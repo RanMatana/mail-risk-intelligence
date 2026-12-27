@@ -137,3 +137,10 @@ test('nobody but the sender is recorded as accusing or threatening', () => {
   }, { extraction: { ...extraction, sender: 'a@x.com', recipients: ['hr@arcline.com'] }, signals: [], orgDomains: [] })
   expect(result.relationships.filter((r) => r.type !== 'uses_domain_of')).toEqual([{ source: 'a@x.com', type: 'accuses', target: 'Rob', evidence: 'e' }])
 })
+
+test('accounts are in the graph, invoice numbers are not', () => {
+  const facts = findFacts('Invoice #NS-4471, account ending 9902')
+  const result = applyGuardrails(answer, { extraction: { ...extraction, ...facts }, signals: [], orgDomains: ['arcline.com'] })
+  const accounts = result.entities.filter((e) => e.type === 'account')
+  expect(accounts.map((e) => e.name)).toEqual(['9902'])
+})

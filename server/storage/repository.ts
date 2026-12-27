@@ -61,12 +61,13 @@ export class EmailRepository {
     )
   }
 
-  /** What was extracted from earlier emails of the same sender. */
+  /** What was extracted from earlier emails of the same sender, oldest first. */
   senderHistory(email: StoredEmail): Extraction[] {
     if (!email.from) return []
     return this.all(
       `SELECT x.data_json FROM extractions x JOIN emails e ON e.id = x.email_id
-       WHERE e.from_address = ? AND e.id <> ? AND (? IS NULL OR e.sent_at IS NULL OR e.sent_at < ?)`,
+       WHERE e.from_address = ? AND e.id <> ? AND (? IS NULL OR e.sent_at IS NULL OR e.sent_at < ?)
+       ORDER BY COALESCE(e.sent_at, e.created_at)`,
       email.from.toLowerCase(), email.id, email.date, email.date,
     ).map((row) => JSON.parse(row.data_json!) as Extraction)
   }
@@ -207,6 +208,7 @@ function toSummary(row: Row): EmailSummary {
     receivedAt: row.created_at!,
     status: row.status as EmailStatus,
     level: (row.level as RiskLevel | null) ?? null,
+    category: (row.category as RiskCategory | null) ?? null,
     tags: row.tags_json ? JSON.parse(row.tags_json) : [],
     degraded: runs.some((run) => run.engine === 'rules'),
   }

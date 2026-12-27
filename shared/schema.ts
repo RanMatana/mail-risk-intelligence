@@ -91,7 +91,21 @@ export interface Signal {
   tag: string
   floor: RiskLevel
   detail: string
+  /** The values behind the signal, so the UI can show the proof and not only describe it. */
+  evidence?: SignalEvidence
 }
+
+export interface Payment {
+  date: string | null
+  amount: string | null
+  value: number
+  account: string | null
+}
+
+export type SignalEvidence =
+  | { kind: 'lookalike'; expected: string; actual: string }
+  | { kind: 'payments'; earlier: Payment[]; current: Payment }
+  | { kind: 'left_company'; from: string; to: string[] }
 
 /** How a stage produced its output: the model, or the rule-based fallback and why. */
 export interface StageRun {
@@ -116,6 +130,7 @@ export interface EmailSummary {
   receivedAt: string
   status: EmailStatus
   level: RiskLevel | null
+  category: RiskCategory | null
   tags: string[]
   /** True when a rule-based fallback produced any part of the result. */
   degraded: boolean

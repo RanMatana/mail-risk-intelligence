@@ -128,7 +128,8 @@ export function applyGuardrails(answer: Assessment, { extraction, signals, orgDo
   // Extracted facts are always in the graph, whether or not the model repeated them.
   const facts = [
     ...extraction.amounts.map((a) => ({ name: a.text, type: 'amount' as const, evidence: a.context })),
-    ...extraction.accounts.map((a) => ({ name: a.id, type: 'account' as const, evidence: a.context })),
+    // An invoice number names a document. As an "account" it would only add noise to the graph.
+    ...extraction.accounts.filter((a) => a.kind !== 'invoice').map((a) => ({ name: a.id, type: 'account' as const, evidence: a.context })),
     ...extraction.mentions.map((m) => ({ ...m, evidence: 'Named in the email' })),
   ].map((fact) => ({ entity: add(fact.name, fact.type), evidence: fact.evidence }))
 

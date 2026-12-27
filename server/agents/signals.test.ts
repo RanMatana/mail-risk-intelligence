@@ -38,6 +38,7 @@ test('a changed account is only a signal when the sender has a history', () => {
   const [signal] = detectSignals(current, '', [earlier], ORG)
   expect(signal).toMatchObject({ code: 'changed_account', floor: 'high' })
   expect(signal?.detail).toContain('introduces 9902')
+  expect(signal?.evidence).toMatchObject({ kind: 'payments', earlier: [{ account: '6621' }], current: { account: '9902' } })
 })
 
 test('an amount far above the usual one is a signal, a normal one is not', () => {
@@ -48,6 +49,8 @@ test('an amount far above the usual one is a signal, a normal one is not', () =>
 
 test('defanged lookalike links and broken links are handled', () => {
   expect(codes(mail({ links: ['hxxp://arclline-portal-secure.com/reset?id=1', 'http://['] }), '', [], ORG)).toEqual(['lookalike_link'])
+  const [signal] = detectSignals(mail({ sender: 'ceo@arclne-corp.com' }), '', [], ORG)
+  expect(signal?.evidence).toEqual({ kind: 'lookalike', expected: 'arcline.com', actual: 'arclne-corp.com' })
 })
 
 test('company mail to a personal mailbox is noted at the lowest level', () => {
