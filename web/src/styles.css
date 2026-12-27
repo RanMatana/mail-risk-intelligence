@@ -1209,7 +1209,7 @@ dialog textarea {
   background: var(--wash);
 }
 
-@media (max-width: 1240px) {
+@media (max-width: 1400px) {
   .detail {
     display: block;
     overflow: auto;
@@ -1228,7 +1228,7 @@ dialog textarea {
     margin-inline: auto;
   }
 }
-@media (max-width: 980px) {
+@media (max-width: 1060px) {
   .app {
     grid-template-columns: 64px minmax(0, 1fr);
   }
@@ -1260,7 +1260,7 @@ dialog textarea {
   }
 }
 /* Icon-only navigation keeps its names for screen readers. */
-@media (min-width: 761px) and (max-width: 980px) {
+@media (min-width: 761px) and (max-width: 1060px) {
   .nav a > span,
   .add span {
     position: absolute;
