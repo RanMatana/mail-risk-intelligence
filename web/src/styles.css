@@ -99,6 +99,14 @@ svg.i {
 [hidden] {
   display: none !important;
 }
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .num {
   font-variant-numeric: tabular-nums;
 }
@@ -405,7 +413,7 @@ svg.i {
 .back {
   display: none;
 }
-.read h2 {
+.read h1 {
   font-size: 23px;
   line-height: 1.25;
   font-weight: 600;
@@ -495,7 +503,7 @@ svg.i {
   padding: 20px 22px;
   border-top: 1px solid var(--l);
 }
-.proof h3 {
+.proof h2 {
   font-size: 13.5px;
   font-weight: 600;
   margin-bottom: 14px;
@@ -640,7 +648,7 @@ svg.i {
   margin-top: 12px;
 }
 
-.letter h3 {
+.letter h2 {
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 10px;
@@ -685,7 +693,7 @@ svg.i {
   overflow: auto;
   padding: 22px 20px 40px;
 }
-.side h3 {
+.side h2:not(.node-name) {
   font-size: 14px;
   font-weight: 600;
 }
@@ -752,12 +760,15 @@ svg.i {
   font-size: 12.5px;
 }
 
-.node circle {
+.hit {
+  fill: transparent;
+}
+.node .dot {
   fill: #fff;
   stroke: var(--line-2);
   stroke-width: 1.5;
 }
-.node.risky circle {
+.node.risky .dot {
   stroke: var(--high);
   fill: var(--high-wash);
 }
@@ -784,11 +795,11 @@ svg.i {
   cursor: pointer;
   outline: none;
 }
-.node a:focus-visible circle {
+.node a:focus-visible .dot {
   stroke: var(--accent);
   stroke-width: 3;
 }
-.node.sel circle {
+.node.sel .dot {
   fill: var(--accent);
   stroke: var(--accent);
 }
@@ -1047,7 +1058,7 @@ svg.i {
   padding-top: 26px;
   border-top: 1px solid var(--line);
 }
-.facts h3 {
+.facts h2 {
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 8px;
@@ -1225,8 +1236,7 @@ dialog textarea {
     padding: 0 9px 20px;
   }
   .brand span,
-  .nav span,
-  .add span,
+  .nav .count,
   .model {
     display: none;
   }
@@ -1243,6 +1253,18 @@ dialog textarea {
   }
   .net {
     grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}
+/* Icon-only navigation keeps its names for screen readers. */
+@media (min-width: 761px) and (max-width: 980px) {
+  .nav a > span,
+  .add span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 @media (max-width: 760px) {
@@ -1286,10 +1308,6 @@ dialog textarea {
     font-size: 11.5px;
     font-weight: 500;
   }
-  .nav a > span:not(.count),
-  .add span {
-    display: block;
-  }
   .work {
     margin: 0;
     border-radius: 0 0 14px 14px;
@@ -1321,7 +1339,7 @@ dialog textarea {
   .read {
     padding: 8px 18px 32px;
   }
-  .read h2 {
+  .read h1 {
     font-size: 21px;
   }
   .headline {
@@ -1380,6 +1398,10 @@ dialog textarea {
   .net .side {
     border-top: 1px solid var(--line);
     padding: 16px 18px;
+  }
+  /* The map is drawn at about a third of its size here, so the tap area grows to stay above 24px. */
+  #map .hit {
+    r: 38px;
   }
   #map .node text {
     font-size: 21px;

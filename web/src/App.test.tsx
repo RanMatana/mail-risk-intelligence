@@ -69,7 +69,7 @@ test('opens the riskiest email first and shows the proof and the raised level', 
   render(<App />)
   expect(await screen.findByText('The sender pretends to be the CEO.')).toBeTruthy()
   expect(screen.getByText('High risk: payment fraud')).toBeTruthy()
-  expect(screen.getByLabelText('arclne-corp.com').textContent).toBe('arclne-corp.com')
+  expect(screen.getByText('arclne-corp.com').textContent).toBe('arclne-corp.com')
   expect(screen.getByText(/The AI rated this medium/)).toBeTruthy()
 })
 

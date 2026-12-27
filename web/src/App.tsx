@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { EmailSummary } from '../../shared/schema.ts'
 import { AddEmail } from './components/AddEmail.tsx'
 import { ConnectionsView } from './components/ConnectionsView.tsx'
@@ -8,6 +8,7 @@ import { firstToReview, MailList } from './components/MailList.tsx'
 import { Sidebar } from './components/Sidebar.tsx'
 import { api } from './lib/api.ts'
 import { go, useRoute } from './lib/route.ts'
+import { subjectOf } from './lib/text.ts'
 import { useApi } from './lib/useApi.ts'
 
 const POLL_MS = 2_000
@@ -21,6 +22,10 @@ export function App() {
   // The graph only changes when an email starts or finishes its analysis.
   const analyzed = emails.data?.filter((e) => e.status === 'done').map((e) => e.id).join() ?? null
   const graph = useApi(analyzed, api.graph)
+
+  const open = route.view === 'mail' ? emails.data?.find((e) => e.id === route.id) : undefined
+  const title = open ? subjectOf(open) : route.view === 'connections' ? 'Connections' : 'Mailbox'
+  useEffect(() => { document.title = `${title} - Mail Risk Intelligence` }, [title])
 
   const mailbox = (list: EmailSummary[]) => {
     const id = route.id ?? firstToReview(list)?.id ?? null

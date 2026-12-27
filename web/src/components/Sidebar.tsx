@@ -12,17 +12,17 @@ interface Props {
 export function Sidebar({ view, count, health, onAdd }: Props) {
   const current = (name: Route['view']) => (view === name ? 'page' : undefined)
   return (
-    <div className="shell">
+    <header className="shell">
       <div className="brand"><img src="/icon.svg" alt="" width="26" height="26" /><span>Mail Risk</span></div>
-      <button className="add" aria-label="Add email" onClick={onAdd}><Icon name="plus" /><span>Add email</span></button>
+      <button className="add" onClick={onAdd}><Icon name="plus" /><span>Add email</span></button>
       <nav className="nav" aria-label="Main">
-        <a href={href('mail')} aria-label="Mailbox" aria-current={current('mail')}>
+        <a href={href('mail')} aria-current={current('mail')}>
           <Icon name="inbox" /><span>Mailbox</span>{count !== null && <span className="count num" aria-hidden="true">{count}</span>}
         </a>
-        <a href={href('connections')} aria-label="Connections" aria-current={current('connections')}><Icon name="connections" /><span>Connections</span></a>
+        <a href={href('connections')} aria-current={current('connections')}><Icon name="connections" /><span>Connections</span></a>
       </nav>
       {health && <ModelStatus {...health.llm} />}
-    </div>
+    </header>
   )
 }
 

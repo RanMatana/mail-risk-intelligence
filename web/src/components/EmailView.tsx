@@ -39,7 +39,7 @@ export function EmailView({ id, summary, mailboxGraph, onChanged }: Props) {
       <article className="read">
         {back}
         {error
-          ? <div className="empty" role="alert"><p>{error}</p><button className="ghost" onClick={reload}><Icon name="redo" />Try again</button></div>
+          ? <div className="empty" role="alert"><h1>Email not shown</h1><p>{error}</p><button className="ghost" onClick={reload}><Icon name="redo" />Try again</button></div>
           : <DetailSkeleton />}
       </article>
     )
@@ -65,7 +65,7 @@ export function EmailView({ id, summary, mailboxGraph, onChanged }: Props) {
       <article className="read">
         {back}
         <div className="headline">
-          <h2 ref={heading} tabIndex={-1}>{subjectOf(email)}</h2>
+          <h1 ref={heading} tabIndex={-1}>{subjectOf(email)}</h1>
           {!pending && <button className="ghost" onClick={analyzeAgain} disabled={sending}><Icon name="redo" />Analyze again</button>}
         </div>
         <div className="people">
@@ -121,7 +121,7 @@ function Letter({ email }: { email: EmailDetail }) {
   const terms = isPending(email) ? [] : evidenceTerms(email)
   return (
     <section className={`letter lv-${email.level ?? 'none'}`}>
-      <h3>Original email</h3>
+      <h2>Original email</h2>
       <p>{email.body ? <Marked text={email.body} terms={terms} /> : 'This email has no text.'}</p>
       {email.attachments.map((file) => (
         <div className="file" key={file.filename}>
@@ -150,7 +150,7 @@ function Facts({ data }: { data: Extraction }) {
   ]
   return (
     <section className="facts">
-      <h3>Extracted facts</h3>
+      <h2>Extracted facts</h2>
       <dl>
         <div><dt>Summary</dt><dd>{data.summary}</dd></div>
         {rows.filter(([, items]) => items.length).map(([label, items]) => (

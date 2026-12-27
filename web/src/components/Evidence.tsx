@@ -14,7 +14,7 @@ export function Evidence({ email }: { email: EmailDetail }) {
     if (email.level === 'none' || !quotes.length || isWholeEmail) return null
     return (
       <section className="proof">
-        <h3>In the sender’s words</h3>
+        <h2>In the sender’s words</h2>
         {quotes.map((quote) => <blockquote key={quote} className="quote">{quote}</blockquote>)}
       </section>
     )
@@ -41,13 +41,16 @@ function SignalProof({ signal }: { signal: Signal }) {
 function Lookalike({ evidence: { expected, actual }, isLink }: { evidence: Of<'lookalike'>; isLink: boolean }) {
   return (
     <section className="proof">
-      <h3>{isLink ? 'The link leads to a domain that is not yours' : 'The sender’s domain is not yours'}</h3>
+      <h2>{isLink ? 'The link leads to a domain that is not yours' : 'The sender’s domain is not yours'}</h2>
       <dl className="spell">
         <dt>Yours</dt><dd>{expected}</dd>
         <dt>{isLink ? 'Link' : 'Sender'}</dt>
-        <dd aria-label={actual}>
-          {domainDiff(expected, actual).map((part, i) =>
-            part.changed ? <i key={i} className={part.text ? undefined : 'gap'} title={part.text ? undefined : 'Missing letter'}>{part.text}</i> : part.text)}
+        <dd>
+          <span className="sr">{actual}</span>
+          <span aria-hidden="true">
+            {domainDiff(expected, actual).map((part, i) =>
+              part.changed ? <i key={i} className={part.text ? undefined : 'gap'} title={part.text ? undefined : 'Missing letter'}>{part.text}</i> : part.text)}
+          </span>
         </dd>
       </dl>
     </section>
@@ -70,7 +73,7 @@ function Payments({ evidence: { earlier, current }, signals }: { evidence: Of<'p
   )
   return (
     <section className="proof">
-      <h3>Same sender, different {changed && jumped ? 'account and amount' : changed ? 'account' : 'amount'}</h3>
+      <h2>Same sender, different {changed && jumped ? 'account and amount' : changed ? 'account' : 'amount'}</h2>
       <ul className="pay num">
         {earlier.map((payment, i) => row(payment, false, i))}
         {row(current, true, 'current')}
@@ -83,7 +86,7 @@ function Payments({ evidence: { earlier, current }, signals }: { evidence: Of<'p
 function LeftCompany({ evidence: { from, to } }: { evidence: Of<'left_company'> }) {
   return (
     <section className="proof">
-      <h3>Sent out of the company</h3>
+      <h2>Sent out of the company</h2>
       <div className="border">
         <div><span>Company address</span><b><Address value={from} /></b></div>
         <Icon name="right" />

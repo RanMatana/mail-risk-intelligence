@@ -21,7 +21,7 @@ export function EmailConnections({ graph, mailboxGraph, tags }: { graph: Graph; 
   return (
     <aside className="side" aria-label="Connections">
       <section>
-        <h3>Connections</h3>
+        <h2>Connections</h2>
         <div className="mini">
           <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="group" aria-label="Map of the connections in this email">
             <GraphMarks graph={graph} positions={positions} radius={15} activeId={hovered} onHover={setHovered} />
@@ -34,7 +34,7 @@ export function EmailConnections({ graph, mailboxGraph, tags }: { graph: Graph; 
         )}
       </section>
       <section>
-        <h3>People, companies and numbers</h3>
+        <h2>People, companies and numbers</h2>
         <ul className="ents">
           {graph.nodes.map((node) => {
             const count = emailCount(node.id)
@@ -49,7 +49,7 @@ export function EmailConnections({ graph, mailboxGraph, tags }: { graph: Graph; 
           })}
         </ul>
       </section>
-      {tags.length > 0 && <section><h3>Tags</h3><ul className="tags">{tags.map((tag) => <li key={tag}>{words(tag)}</li>)}</ul></section>}
+      {tags.length > 0 && <section><h2>Tags</h2><ul className="tags">{tags.map((tag) => <li key={tag}>{words(tag)}</li>)}</ul></section>}
     </aside>
   )
 }

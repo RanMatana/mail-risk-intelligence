@@ -72,7 +72,7 @@ function Overview({ nodes }: { nodes: GraphNode[] }) {
   const shared = nodes.filter((n) => n.emailIds.length > 1).sort((a, b) => b.emailIds.length - a.emailIds.length).slice(0, 12)
   return (
     <section>
-      <h3>{shared.length ? 'Seen in more than one email' : 'Nothing repeats yet'}</h3>
+      <h2>{shared.length ? 'Seen in more than one email' : 'Nothing repeats yet'}</h2>
       <p className="lead">Select anything on the map to see what it touches.</p>
       <ul className="ents">{shared.map((n) => <EntityLink key={n.id} node={n} note={`${n.emailIds.length} emails`} />)}</ul>
     </section>
@@ -98,7 +98,7 @@ function NodeDetails({ node, graph, emails }: { node: GraphNode; graph: Graph; e
       </section>
       {related.size > 0 && (
         <section>
-          <h3>Connected to</h3>
+          <h2>Connected to</h2>
           <ul className="ents">
             {[...related].map(([key, { edge, other, outgoing }]) => (
               <EntityLink key={key} node={other} before={outgoing ? words(edge.type) : undefined} note={outgoing ? undefined : `${words(edge.type)} ${nodeLabel(node)}`} />
@@ -107,7 +107,7 @@ function NodeDetails({ node, graph, emails }: { node: GraphNode; graph: Graph; e
         </section>
       )}
       <section>
-        <h3>Emails</h3>
+        <h2>Emails</h2>
         <ul>{mentions.map((e) => <li key={e.id}><a className="maillink" href={href('mail', e.id)}><b className="cut">{subjectOf(e)}</b>{e.level && <RiskBadge level={e.level} />}</a></li>)}</ul>
       </section>
     </>

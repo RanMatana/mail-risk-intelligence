@@ -45,7 +45,8 @@ export function GraphMarks({ graph, positions, radius, selectedId = null, active
               href={href('connections', selected ? null : node.id)} aria-label={`${node.name}, ${node.type}`} aria-current={selected || undefined}
               onMouseEnter={() => onHover(node.id)} onMouseLeave={() => onHover(null)} onFocus={() => onHover(node.id)} onBlur={() => onHover(null)}
             >
-              <circle r={radius} />
+              <circle className="hit" r={radius} />
+              <circle className="dot" r={radius} />
               <path className="g" d={iconPath(node.type)} transform={`scale(${(radius * 1.16) / 24}) translate(-12 -12)`} />
               <text y={radius + 13}>{shorten(nodeLabel(node), 20)}</text>
             </a>
