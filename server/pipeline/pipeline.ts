@@ -1,4 +1,4 @@
-import { runExtractionAgent } from '../agents/extractionAgent.ts'
+import { runExtractionAgent, shortenedSignal } from '../agents/extractionAgent.ts'
 import { sourceText } from '../agents/facts.ts'
 import type { LlmClient } from '../agents/llm.ts'
 import { runRiskAgent } from '../agents/riskAgent.ts'
@@ -62,6 +62,8 @@ export class Pipeline {
 
     this.repository.setStatus(id, 'assessing')
     const signals = detectSignals(extraction.data, sourceText(email), this.repository.senderHistory(email), this.orgDomains)
+    const shortened = shortenedSignal(email, extraction.data)
+    if (shortened) signals.push(shortened)
     const risk = await runRiskAgent(this.llm, { extraction: extraction.data, signals, orgDomains: this.orgDomains })
     this.repository.saveAssessment(id, risk.data, risk.run)
   }

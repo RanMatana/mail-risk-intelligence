@@ -16,10 +16,12 @@ interface Dependencies {
   webDir?: string
 }
 
+const LOCAL_HOSTS = ['localhost', '127.0.0.1']
 const pasteBody = z.object({ text: z.string() })
 
 const fail = (code: string, message: string): ApiError => ({ error: { code, message } })
 const NOT_FOUND = fail('not_found', 'This email does not exist.')
+const FORBIDDEN = fail('forbidden', 'This request did not come from the app.')
 
 export function createApp({ repository, pipeline, llm, webDir }: Dependencies): Express {
   const app = express()
@@ -31,6 +33,15 @@ export function createApp({ repository, pipeline, llm, webDir }: Dependencies): 
       'Referrer-Policy': 'no-referrer',
     })
     next()
+  })
+
+  // Without accounts, the browser is the way in for other websites. A foreign Host means a domain that was pointed
+  // at this machine (DNS rebinding), and Sec-Fetch-Site tells when another site sent the request.
+  app.use((req, res, next) => {
+    const site = req.get('sec-fetch-site')
+    const fromElsewhere = req.path.startsWith('/api') && site !== undefined && site !== 'same-origin' && site !== 'none'
+    if (LOCAL_HOSTS.includes(req.hostname) && !fromElsewhere) next()
+    else res.status(403).json(FORBIDDEN)
   })
 
   const accept = (email: RawEmail): EmailSummary => {

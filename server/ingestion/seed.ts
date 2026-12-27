@@ -26,6 +26,7 @@ export function seedMailbox(repository: EmailRepository): void {
     repository.insert(
       { ...email, attachments: attachments.map((a) => ({ filename: a.filename, text: a.extracted_text })) },
       id,
+      email.date, // an existing mailbox: these were received when they were sent
     )
   }
 }

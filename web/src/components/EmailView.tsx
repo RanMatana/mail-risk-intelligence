@@ -105,7 +105,7 @@ function Verdict({ email }: { email: EmailDetail }) {
   return (
     <section className={`verdict lv-${level}`} aria-label="Assessment">
       <div className="verdict-top">
-        <div className="kind"><RiskBars level={level} />{level === 'none' ? 'No risk found' : `${LEVEL_LABEL[level]} risk: ${CATEGORY_LABEL[category].toLowerCase()}`}</div>
+        <div className="kind"><RiskBars level={level} />{level === 'none' ? 'No risk found' : `${LEVEL_LABEL[level]} risk${category === 'routine' ? '' : `: ${CATEGORY_LABEL[category].toLowerCase()}`}`}</div>
         <p>{rationale}</p>
       </div>
       <Evidence email={email} />

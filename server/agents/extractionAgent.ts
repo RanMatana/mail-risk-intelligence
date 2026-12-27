@@ -1,5 +1,5 @@
-import { extraction, type Extraction, type RawEmail } from '../../shared/schema.ts'
-import { groundExtraction } from './facts.ts'
+import { extraction, type Extraction, type RawEmail, type Signal } from '../../shared/schema.ts'
+import { groundExtraction, MAX_FACTS } from './facts.ts'
 import { fallbackExtraction } from './fallback.ts'
 import { LlmError, type LlmClient, type StructuredResult } from './llm.ts'
 
@@ -34,6 +34,15 @@ export async function runExtractionAgent(llm: LlmClient, email: RawEmail): Promi
     if (!(error instanceof LlmError)) throw error
     return { data: groundExtraction(fallbackExtraction(email), email), run: error.run }
   }
+}
+
+/** Hiding a request behind pages of filler must not make an email look checked. */
+export function shortenedSignal(email: RawEmail, { amounts, accounts, links }: Extraction): Signal | null {
+  const cut = email.body.length > MAX_BODY || email.attachments.some((a) => a.text.length > MAX_ATTACHMENT)
+    || [amounts, accounts, links].some((facts) => facts.length >= MAX_FACTS)
+  return cut
+    ? { code: 'not_fully_checked', tag: 'not-fully-checked', floor: 'low', detail: 'This email is too long to check in full. Read the end of it yourself.' }
+    : null
 }
 
 function prompt(email: RawEmail): string {

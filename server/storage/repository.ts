@@ -24,12 +24,12 @@ export class EmailRepository {
     this.db = db
   }
 
-  insert(email: RawEmail, id: string = randomUUID()): string {
+  insert(email: RawEmail, id: string = randomUUID(), receivedAt: string = new Date().toISOString()): string {
     this.run(
       `INSERT INTO emails (id, from_address, to_json, sent_at, subject, body, attachments_json, status, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, 'queued', ?)`,
       id, email.from?.toLowerCase() ?? null, JSON.stringify(email.to), email.date, email.subject, email.body,
-      JSON.stringify(email.attachments), new Date().toISOString(),
+      JSON.stringify(email.attachments), receivedAt,
     )
     return id
   }
@@ -50,7 +50,7 @@ export class EmailRepository {
   /** Emails still waiting for a result, oldest first so sender history exists when it is needed. */
   unfinishedIds(): string[] {
     return this.all(
-      `SELECT id FROM emails WHERE status IN ('queued', 'extracting', 'assessing') ORDER BY COALESCE(sent_at, created_at)`,
+      `SELECT id FROM emails WHERE status IN ('queued', 'extracting', 'assessing') ORDER BY created_at, rowid`,
     ).map((row) => row.id!)
   }
 
@@ -61,14 +61,20 @@ export class EmailRepository {
     )
   }
 
-  /** What was extracted from earlier emails of the same sender, oldest first. */
+  /**
+   * What was extracted from earlier emails of the same sender, oldest first. "Earlier" means received earlier: the
+   * Date header is written by the sender, who could backdate it to escape the comparison. High-risk email is left
+   * out, or a fraudster's second message would find the new account already known.
+   */
   senderHistory(email: StoredEmail): Extraction[] {
     if (!email.from) return []
     return this.all(
       `SELECT x.data_json FROM extractions x JOIN emails e ON e.id = x.email_id
-       WHERE e.from_address = ? AND e.id <> ? AND (? IS NULL OR e.sent_at IS NULL OR e.sent_at < ?)
-       ORDER BY COALESCE(e.sent_at, e.created_at)`,
-      email.from.toLowerCase(), email.id, email.date, email.date,
+       LEFT JOIN assessments a ON a.email_id = e.id
+       WHERE e.from_address = ? AND COALESCE(a.level, 'none') <> 'high'
+         AND (e.created_at, e.rowid) < (SELECT created_at, rowid FROM emails WHERE id = ?)
+       ORDER BY e.created_at, e.rowid`,
+      email.from.toLowerCase(), email.id,
     ).map((row) => JSON.parse(row.data_json!) as Extraction)
   }
 

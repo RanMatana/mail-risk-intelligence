@@ -1,12 +1,18 @@
 import type { Extraction, RawEmail } from '../../shared/schema.ts'
 import { amountValue, entityKey } from '../storage/entityKey.ts'
 
-const AMOUNT = /(?:US)?[$€£₪]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:thousand|million|billion|[KMB])\b)?|\b(?:USD|EUR|GBP|ILS)\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:USD|EUR|GBP|ILS|dollars|euros|pounds|shekels)\b/gi
-const BANK_ACCOUNT = /\b(?:account|acct)\.?\s*(?:number|no\.?|ending(?:\s+in)?|#)?\s*[:#]?\s*(\d{4,17})\b/gi
+// These run on hostile text. Repeats next to each other are bounded, so matching time stays linear.
+
+const AMOUNT = /(?:US)?[$€£₪]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:thousand|million|billion|[KMB])\b)?|\b(?:USD|EUR|GBP|ILS)\s?\d[\d,]*(?:\.\d+)?|(?<![\d,])\b\d[\d,]*(?:\.\d+)?\s?(?:USD|EUR|GBP|ILS|dollars|euros|pounds|shekels)\b/gi
+const BANK_ACCOUNT = /\b(?:account|acct)\.?\s{0,3}(?:number|no\.?|ending(?:\s{1,3}in)?|#)?\s{0,3}[:#]?\s{0,3}(\d{4,17})\b/gi
 const IBAN = /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}\b/g
-const ROUTING = /\brouting\s*(?:number|no\.?|#)?\s*[:#]?\s*(\d{9})\b/gi
+const ROUTING = /\brouting\s{0,3}(?:number|no\.?|#)?\s{0,3}[:#]?\s{0,3}(\d{9})\b/gi
 const INVOICE = /#?\b([A-Z]{2,5}-\d{3,})\b/g
 const LINK = /\bh(?:tt|xx)ps?:\/\/[^\s<>"')\]]+/gi
+
+/** Most facts of one kind kept from one email. More than this is reported as a signal. */
+export const MAX_FACTS = 100
+const MAX_CONTEXT = 240
 
 export const sourceText = (email: RawEmail): string =>
   [email.from, ...email.to, email.date, email.subject, email.body, ...email.attachments.flatMap((a) => [a.filename, a.text])]
@@ -23,9 +29,9 @@ export function findFacts(text: string): Facts {
     ...[...text.matchAll(INVOICE)].map((m) => ({ id: m[1]!, kind: 'invoice' as const, context: around(text, m) })),
   ]
   return {
-    amounts: uniqueBy([...text.matchAll(AMOUNT)].map((m) => ({ text: m[0].trim(), context: around(text, m) })), amountId),
-    accounts: uniqueBy(accounts, accountId),
-    links: [...new Set((text.match(LINK) ?? []).map((link) => link.replace(/[.,;]+$/, '')))],
+    amounts: uniqueBy([...text.matchAll(AMOUNT)].map((m) => ({ text: m[0].trim(), context: around(text, m) })), amountId).slice(0, MAX_FACTS),
+    accounts: uniqueBy(accounts, accountId).slice(0, MAX_FACTS),
+    links: [...new Set((text.match(LINK) ?? []).map((link) => link.replace(/(?<![.,;])[.,;]+$/, '')))].slice(0, MAX_FACTS),
   }
 }
 
@@ -63,10 +69,13 @@ const normalize = (value: string) =>
 
 /** The sentence a match sits in, for showing next to the fact. */
 function around(text: string, match: RegExpMatchArray): string {
-  const start = Math.max(...['. ', '\n', '? ', '! '].map((end) => text.lastIndexOf(end, match.index!) + end.length), 0)
-  const rest = text.slice(match.index! + match[0].length).search(/[.?!](\s|$)|\n/)
-  const end = rest === -1 ? text.length : match.index! + match[0].length + rest
-  return text.slice(text.lastIndexOf('\n', match.index!) === -1 && start < 2 ? 0 : start, end).trim().slice(0, 240)
+  const from = match.index!
+  const to = from + match[0].length
+  const before = text.slice(Math.max(0, from - MAX_CONTEXT), from)
+  const after = text.slice(to, to + MAX_CONTEXT)
+  const start = Math.max(...['. ', '\n', '? ', '! '].map((end) => (before.includes(end) ? before.lastIndexOf(end) + end.length : 0)))
+  const end = after.search(/[.?!](\s|$)|\n/)
+  return (before.slice(start) + match[0] + (end === -1 ? after : after.slice(0, end))).trim().slice(0, MAX_CONTEXT)
 }
 
 function uniqueBy<T>(items: T[], id: (item: T) => string): T[] {

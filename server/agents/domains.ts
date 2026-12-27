@@ -3,7 +3,7 @@ const PERSONAL_PROVIDERS = new Set([
 ])
 const SHARED_MAILBOX = /(^|[.-])(all|staff|team|finance|billing|accounts?|payable|hr|it|notifications?|compliance|security|alerts?|support|info|sales|admin|no-?reply|helpdesk|legal)([.-]|$)/
 
-export const domainOf = (address: string): string => address.split('@').at(-1)!.toLowerCase().replace(/[>\s]+$/, '')
+export const domainOf = (address: string): string => address.split('@').at(-1)!.trim().toLowerCase().split(/[>\s]/)[0]!
 
 export const isPersonalProvider = (domain: string): boolean => PERSONAL_PROVIDERS.has(domain)
 
