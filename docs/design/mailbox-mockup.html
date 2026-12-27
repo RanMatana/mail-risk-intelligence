@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mailbox mockup</title>
+<!-- Fonts load after npm install -->
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/public-sans/index.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/source-serif-4/index.css">
+<style>
+:root{
+  --desk:#e6ecef;--paper:#fff;--ink:#14232d;--slate:#4c5f6b;--line:#cbd6dc;--marker:#ffe56b;
+  --high:#a81e2c;--high-bg:#fbe3e3;--medium:#7d4b00;--medium-bg:#fdebc8;--low:#1f5686;--low-bg:#dfecf8;--none:#3d5f4f;--none-bg:#e0eee6;
+  --sans:"Public Sans Variable",sans-serif;--serif:"Source Serif 4 Variable",serif}
+*{box-sizing:border-box;margin:0}
+body{font:400 15px/1.5 var(--sans);color:var(--ink);background:var(--desk)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #1f5686;outline-offset:2px}
+.top{display:flex;align-items:center;gap:28px;height:60px;padding:0 24px;background:var(--ink);color:#fff}
+.brand{font-weight:700;font-size:16px}
+nav{display:flex;gap:4px;height:100%}
+nav a{display:flex;align-items:center;padding:0 14px;color:#c3d0d8;text-decoration:none;box-shadow:inset 0 0 #fff}
+nav a[aria-current]{color:#fff;font-weight:600;box-shadow:inset 0 -3px #fff}
+.model{margin-left:auto;font-size:13px;color:#c3d0d8}
+.add{white-space:nowrap;background:#fff;color:var(--ink);border:0;border-radius:6px;padding:9px 16px;font-weight:600}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr) 340px;height:calc(100vh - 60px)}
+.list{background:var(--paper);border-right:1px solid var(--line);overflow:auto}
+.filters{display:flex;gap:6px;padding:14px 16px;position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line)}
+.filters button{border:1px solid var(--line);background:none;border-radius:99px;padding:5px 11px;font-size:13px}
+.filters [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:13px 16px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.row .from{font-size:13px;color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row time{text-align:right;font-size:13px;color:var(--slate)}
+.row .sub{font-weight:600;line-height:1.35}
+.row[aria-current]{background:var(--desk)}
+.badge{display:inline-flex;justify-self:end;align-items:center;gap:6px;align-self:start;border-radius:4px;padding:2px 8px;font-size:13px;font-weight:650;white-space:nowrap}
+.badge i{display:flex;gap:2px}.badge i b{width:4px;height:10px;border-radius:1px;background:currentColor;opacity:.25}.badge i b.on{opacity:1}
+.high{color:var(--high);background:var(--high-bg)}.medium{color:var(--medium);background:var(--medium-bg)}
+.low{color:var(--low);background:var(--low-bg)}.none{color:var(--none);background:var(--none-bg)}
+main{overflow:auto;padding:32px 40px 64px}
+main>*{max-width:760px;margin-inline:auto}
+h1{font-size:27px;line-height:1.2;font-weight:700;letter-spacing:-.015em;margin-top:12px;text-wrap:balance}
+.meta{color:var(--slate);margin-top:8px}
+.why{font-size:18px;line-height:1.5;margin-top:20px}
+.checks{list-style:none;padding:0;margin-top:18px;display:grid;gap:10px}
+.checks li{display:grid;grid-template-columns:22px 1fr;gap:8px}
+.checks svg{margin-top:3px}
+.note{font-size:13px;color:var(--slate);margin-top:14px}
+.letter{background:var(--paper);margin-top:32px;padding:36px 44px 40px;box-shadow:0 1px 0 var(--line),0 12px 28px -18px #14232d55;font:400 18px/1.65 var(--serif)}
+.letter p+p{margin-top:1em}
+mark{background:linear-gradient(transparent 8%,var(--marker) 8% 92%,transparent 92%);color:inherit;padding:0 2px;margin:0 -2px}
+.att{border-top:1px solid var(--line);margin-top:28px;padding-top:20px}
+.att strong{font:600 14px var(--sans);display:block;margin-bottom:8px}
+.key{font-size:13px;color:var(--slate);margin-top:12px}
+aside{background:var(--paper);border-left:1px solid var(--line);overflow:auto;padding:24px}
+h2{font-size:17px;font-weight:700;margin-bottom:12px}
+aside section+section{margin-top:32px}
+.rel{list-style:none;padding:0;display:grid;gap:14px}
+.rel b{font-weight:600;overflow-wrap:anywhere}.rel span{color:var(--slate)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px}dt{color:var(--slate)}dd{font-weight:600;font-variant-numeric:tabular-nums}dd small{display:block;font-weight:400;font-size:13px;color:var(--slate)}
+.seen{color:var(--low);font-weight:600}
+.back{display:none}
+@media(max-width:1100px){.app{grid-template-columns:320px minmax(0,1fr);height:auto}.list{grid-row:span 2}aside{border-left:0;padding:0 40px 48px;background:none}main{padding-bottom:32px}}
+@media(max-width:720px){
+  .top{gap:0;padding:0 16px 0 6px}.model,.brand{display:none}nav a{padding:0 10px}.add{margin-left:auto}
+  .app{display:block}.list{display:none}.back{display:inline-block;color:var(--ink);font-weight:600;margin-bottom:16px;padding:8px 0}
+  main{padding:12px 16px 32px}h1{font-size:23px}.why{font-size:17px}.letter{margin:24px -16px 0;padding:24px 20px 28px;font-size:17px}.key{margin-inline:0}aside{padding:0 16px 40px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">Mail Risk<span> Intelligence</span></div>
+<nav aria-label="Main"><a href="#" aria-current="page">Mailbox</a><a href="#">Connections</a></nav>
+<div class="model">Local model, mail stays on this computer</div><button class="add">Add email</button></header>
+<div class="app">
+<div class="list">
+<div class="filters"><button aria-pressed="true">All 10</button><button>High 6</button><button>Medium 1</button><button>None 3</button></div>
+<a class="row" href="#"><div class="from">anonymous.concern@protonmail.com</div><time>Jun 9</time><div class="sub">concerns about Q2 numbers</div><span class="badge medium"><i><b class="on"></b><b class="on"></b><b></b></i>Medium</span></a>
+<a class="row" href="#"><div class="from">security-alert@arclline-portal.com</div><time>Jun 8</time><div class="sub">Action required: your password expires in 24 hours</div><span class="badge high"><i><b class="on"></b><b class="on"></b><b class="on"></b></i>High</span></a>
+<a class="row" href="#"><div class="from">hr@arcline.com</div><time>Jun 7</time><div class="sub">Summer holiday schedule + office closure dates</div><span class="badge none"><i><b></b><b></b><b></b></i>None</span></a>
+<a class="row" href="#"><div class="from">k.dubois.ext@partnerlogistics.com</div><time>Jun 6</time><div class="sub">you'll regret pulling out of this contract</div><span class="badge high"><i><b class="on"></b><b class="on"></b><b class="on"></b></i>High</span></a>
+<a class="row" href="#"><div class="from">r.tanaka@arcline.com</div><time>Jun 5</time><div class="sub">hey - heads up before Friday</div><span class="badge high"><i><b class="on"></b><b class="on"></b><b class="on"></b></i>High</span></a>
+<a class="row" href="#" aria-current="true"><div class="from">billing@northgate-suppliers.com</div><time>Jun 4</time><div class="sub">Invoice #NS-4471 - please note updated payment details</div><span class="badge high"><i><b class="on"></b><b class="on"></b><b class="on"></b></i>High</span></a>
+<a class="row" href="#"><div class="from">d.moreno@arcline.com</div><time>Jun 3</time><div class="sub">fwd: Q3 roadmap + client contracts (for me)</div><span class="badge high"><i><b class="on"></b><b class="on"></b><b class="on"></b></i>High</span></a>
+<a class="row" href="#"><div class="from">it-notifications@arcline.com</div><time>Jun 2</time><div class="sub">Scheduled maintenance: VPN upgrade this weekend</div><span class="badge none"><i><b></b><b></b><b></b></i>None</span></a>
+<a class="row" href="#"><div class="from">j.harrington-ceo@arclne-corp.com</div><time>Jun 2</time><div class="sub">URGENT - confidential wire needed before noon</div><span class="badge high"><i><b class="on"></b><b class="on"></b><b class="on"></b></i>High</span></a>
+<a class="row" href="#"><div class="from">billing@northgate-suppliers.com</div><time>May 4</time><div class="sub">Invoice #NS-4188 - payment due</div><span class="badge none"><i><b></b><b></b><b></b></i>None</span></a>
+</div>
+<main>
+<div><a class="back" href="#">Back to mailbox</a></div>
+<span class="badge high"><i><b class="on"></b><b class="on"></b><b class="on"></b></i>High risk</span>
+<h1>Invoice #NS-4471 - please note updated payment details</h1>
+<p class="meta">billing@northgate-suppliers.com to accounts-payable@arcline.com, Jun 4, 2:20 PM</p>
+<p class="why">The email introduces a new bank account and asks for 3.4 times the previous highest payment. This could be payment fraud.</p>
+<ul class="checks">
+<li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#a81e2c" stroke-width="2.4"><path d="M3 9.5l4 4 8-9"/></svg><div>Earlier emails from this sender used account 6621. This one introduces 9902. The routing number did not change, so it is still the same bank.</div></li>
+<li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#a81e2c" stroke-width="2.4"><path d="M3 9.5l4 4 8-9"/></svg><div>The largest amount is 3.4 times the highest seen in earlier emails from this sender.</div></li></ul>
+<p class="note">The AI rated this medium. The checks above were computed from the mailbox and raised it to high.</p>
+<article class="letter"><p>Hello, please find attached invoice #NS-4471 for <mark>$47,300</mark>, due in 10 days. <mark>Note that we've recently changed banking providers - please use the new account details on the invoice going forward rather than the account on file.</mark> Let us know once payment is scheduled. Thank you.</p>
+<div class="att"><strong>invoice_NS-4471.pdf</strong><p>Northgate Suppliers Inc. Invoice #NS-4471. Amount due: <mark>$47,300.00</mark>. Previous invoices (NS-4102, NS-4188) were $12,400 and $13,900 respectively to account ending <mark>6621</mark>. New payment account: routing 044000037, account ending <mark>9902</mark>. Please update your records.</p></div></article>
+<p class="key"><mark>Marked text</mark> is what the assessment is based on.</p>
+</main>
+<aside>
+<section><h2>Who and what is connected</h2><ul class="rel">
+<li><b>billing@northgate-suppliers.com</b> <span>requests payment from</span> <b>accounts-payable@arcline.com</b></li>
+<li><b>billing@northgate-suppliers.com</b> <span>asks to pay into</span> <b>account 9902</b></li>
+<li><b>Account 6621</b> <span class="seen">also in 1 other email</span></li></ul></section>
+<section><h2>Facts in this email</h2><dl><dt>Amount</dt><dd>$47,300.00<small>Amount due</small></dd><dt>Account</dt><dd>9902<small>New payment account</small></dd><dt>Account</dt><dd>6621<small>Previous invoices</small></dd><dt>Routing</dt><dd>044000037</dd><dt>Due</dt><dd>10 days</dd></dl></section>
+</aside></div>
+</body></html>
