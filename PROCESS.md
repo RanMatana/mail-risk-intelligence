@@ -113,6 +113,8 @@ The prompts of the product itself are in [extractionAgent.ts](server/agents/extr
   tells one story, and cuts on the spoken words.
 - Recording the app exposed two bugs that the tests had missed. Without the model, "$47,300, due" was read as `$47,300,`. On
   phones and tablets the details panel of the map could not scroll, so part of it was out of reach. Both are fixed.
+- A desktop capture for the wide version exposed a third: at 1280 px, a common laptop width, amounts were drawn over account
+  numbers. The earlier checks had tested 1440 and 820 and nothing between. Fixed, then measured at twelve widths.
 - After the first fix the evaluation ran again on the six emails most likely to be affected, and all six levels were accepted.
 
 ### Stage 8: check against the brief

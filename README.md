@@ -12,7 +12,8 @@ Two AI agents do the reading and the judging. Plain code checks both. Everything
 |---|---|---|
 | ![Map of people, companies and accounts](docs/screenshots/connections.png) | ![Mailbox grouped by risk](docs/screenshots/mobile-list.png) | ![Lookalike domain with the changed letters marked](docs/screenshots/mobile-email.png) |
 
-**[Watch the 45-second film](docs/walkthrough.mp4)**: one invoice, from the inbox to the proof. It is a short overview, not the
+**[Watch the 45-second film](docs/walkthrough.mp4)**: one invoice, from the inbox to the proof
+([vertical version](docs/walkthrough-vertical.mp4) for phones). It is a short overview, not the
 3 to 5 minute screen recording the brief offers as an option. The voice and music are AI-generated.
 
 ## Run it
