@@ -10,6 +10,37 @@ during the work, not a summary written afterwards.
 3. **Stage by stage.** Each stage ends with type checks, tests and a commit.
 4. **Look at real output.** Prompts are judged by what the local model returns for the ten seed emails.
 
+## Who did what
+
+| Work | Done by | Checked by |
+|---|---|---|
+| Scope, plan, design direction, what to spend time on | Human | |
+| Code, tests, prompts, documentation | Main agent, on its own within an approved stage | Type checks, tests, evaluation, screenshots |
+| Structured output support in Groq's API | Sub-agent that only reads documentation | Main agent |
+| Security review | Separate sub-agent, given the code and the threat model but not the author's opinion | Main agent reproduced each finding, then fixed it with a test |
+| Look and feel | Main agent proposed, on a prototype with real data | Human, who rejected the first version |
+
+The agent was free to work inside a stage. It stopped for approval at the plan, at the design, and before anything that costs
+money or leaves the machine. Pushing and merging stay with the human.
+
+## The prompts that steered it
+
+Translated from Hebrew and shortened. The rest was mostly approvals and questions about running the app.
+
+| Prompt | What it changed |
+|---|---|
+| "First explain to me what they want built. After I approve, plan the development." | No code before an approved plan |
+| "Be strict about security. No keys in the repo." | Secret scanning came before the first line of code |
+| "Invest in everything." | Both tracks, with a real evaluation and a real interface |
+| "The design is bad. It doesn't feel like a product." | The first design was dropped, see stage 4 |
+| "Build it in React, the whole interface from this design, connected to the server." | Stage 5 |
+| "Full accessibility and security check, then the README." | Stage 6, with a separate agent as the attacker |
+| "The video isn't good. 45 seconds at most." | The first film was dropped, see stage 7 |
+| "Check that we meet the task and there are no holes." | Stage 8 |
+
+The prompts of the product itself are in [extractionAgent.ts](server/agents/extractionAgent.ts) and
+[riskAgent.ts](server/agents/riskAgent.ts).
+
 ## Decisions made by the human
 
 - Invest in both tracks, UI and pipeline.
@@ -77,7 +108,15 @@ during the work, not a summary written afterwards.
 - While fixing, one more was found: a fraudster's second email would have seen the new bank account as already known.
 - The UI tests failed after an install with yarn. npm had been adding a missing dependency silently. It is now declared.
 
-### Stage 7: walkthrough video
-- The film follows one invoice through the system and then tours the screens. All app footage is recorded from the running app.
-- Recording it exposed two bugs that the tests had missed. Without the model, "$47,300, due" was read as `$47,300,`. On
+### Stage 7: film
+- The first version was a three-minute tour. **The human rejected it**: too long, and not good enough. The second is 45 seconds,
+  tells one story, and cuts on the spoken words.
+- Recording the app exposed two bugs that the tests had missed. Without the model, "$47,300, due" was read as `$47,300,`. On
   phones and tablets the details panel of the map could not scroll, so part of it was out of reach. Both are fixed.
+- After the first fix the evaluation ran again on the six emails most likely to be affected, and all six levels were accepted.
+
+### Stage 8: check against the brief
+- The project was cloned into an empty folder, installed, tested, built and started without a model, as a reviewer might do it.
+  All ten emails were rated.
+- The brief was read again line by line. The gap it showed was in this file: it logged results but not the prompts or the
+  division of work. Both were added.
