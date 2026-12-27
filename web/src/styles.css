@@ -300,6 +300,9 @@ svg.i {
   white-space: nowrap;
   min-width: 0;
 }
+.row .top .num {
+  white-space: nowrap;
+}
 .row-text,
 .ent-text {
   min-width: 0;
@@ -847,6 +850,10 @@ svg.i {
   left: 26px;
   top: 20px;
   pointer-events: none;
+  padding: 4px 8px;
+  margin: -4px -8px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.88);
 }
 .stage h1 {
   font-size: 19px;
