@@ -190,7 +190,7 @@ own URL. This is comfortable up to a few hundred nodes. After that it needs canv
 - **Model:** `npm run eval` with `qwen2.5:7b` gave an accepted level to all 18 labelled emails: the 10 from the brief and 8 I
   wrote to test the edges, such as an urgent but routine request and an email that gives the model orders. The set is small,
   and I also used it while building, so it guards against regressions more than it measures accuracy.
-- **Code:** 56 tests. The API tests run the whole stack with the model switched off, because failure is the path that breaks
+- **Code:** 65 tests. The API tests run the whole stack with the model switched off, because failure is the path that breaks
   unnoticed.
 - **Accessibility:** axe reports no violations on five screens at 1440, 820, 375 and 320 px, and in the add dialog. Checked by
   script: focus is visible and returns after the dialog, the map opens with a keyboard, reduced motion is respected. Not
@@ -212,6 +212,9 @@ own URL. This is comfortable up to a few hundred nodes. After that it needs canv
 - The 18 evaluation emails are few, and I wrote eight of them. They catch regressions and do not prove accuracy.
 - The model reads the first 12,000 characters. Longer email is marked "not fully checked" and rated at least low.
 - The keyword rules used without a model are English only and miss context.
+- A lookalike domain is caught when it is one slip away from the company's name, or contains it. Two slips are missed, because
+  allowing them also flags ordinary sites such as archive.org.
+- A forged sender that uses the company's exact domain raises no signal: SPF, DKIM and DMARC results are not read.
 - Scanned PDFs are rejected with a message: there is no OCR.
 - No user accounts, as the brief asked, so this is a single-person tool.
 

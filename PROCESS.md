@@ -122,3 +122,9 @@ The prompts of the product itself are in [extractionAgent.ts](server/agents/extr
   All ten emails were rated.
 - The brief was read again line by line. The gap it showed was in this file: it logged results but not the prompts or the
   division of work. Both were added.
+
+### Stage 9: a false alarm found after submission
+- Explaining the lookalike rule in writing raised the question of what else it matches. A quick check showed that it treated
+  `archive.org`, `airline.com` and `caroline.com` as copies of `arcline.com`, so an innocent link was rated high risk.
+- Failing tests came first, then a narrower rule: one slip instead of two. The domains in the 18 labelled emails give the same
+  signals as before. The cost is that a fake domain with two typos is no longer caught, which the README now says.
