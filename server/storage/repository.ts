@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite'
 import type {
-  Assessment, EmailDetail, EmailStatus, EmailSummary, EntityType, Extraction, Graph, RawEmail, RiskLevel, Signal, StageRun,
+  Assessment, EmailDetail, EmailStatus, EmailSummary, EntityType, Extraction, Graph, RawEmail, RiskCategory, RiskLevel, Signal, StageRun,
 } from '../../shared/schema.ts'
 import { maxLevel } from '../../shared/schema.ts'
 import { entityKey } from './entityKey.ts'
@@ -77,9 +77,9 @@ export class EmailRepository {
       this.run('DELETE FROM entity_mentions WHERE email_id = ?', emailId)
       this.run('DELETE FROM relationships WHERE email_id = ?', emailId)
       this.run(
-        `INSERT OR REPLACE INTO assessments (email_id, level, agent_level, rationale, tags_json, signals_json, run_json)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        emailId, result.level, result.agentLevel, result.rationale, JSON.stringify(result.tags),
+        `INSERT OR REPLACE INTO assessments (email_id, category, level, agent_level, rationale, tags_json, signals_json, run_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        emailId, result.category, result.level, result.agentLevel, result.rationale, JSON.stringify(result.tags),
         JSON.stringify(result.signals), JSON.stringify(run),
       )
       const ids = new Map<string, string>()
@@ -117,6 +117,7 @@ export class EmailRepository {
       extraction: row.data_json ? { data: JSON.parse(row.data_json), run: JSON.parse(row.extraction_run!) } : null,
       assessment: row.level
         ? {
+            category: row.category as RiskCategory,
             level: row.level as RiskLevel,
             agentLevel: row.agent_level as RiskLevel,
             rationale: row.rationale!,
@@ -182,7 +183,7 @@ export class EmailRepository {
 }
 
 const SUMMARY_QUERY = `
-  SELECT e.*, x.data_json, x.run_json AS extraction_run, a.level, a.agent_level, a.rationale, a.tags_json,
+  SELECT e.*, x.data_json, x.run_json AS extraction_run, a.category, a.level, a.agent_level, a.rationale, a.tags_json,
          a.signals_json, a.run_json AS assessment_run
   FROM emails e
   LEFT JOIN extractions x ON x.email_id = e.id

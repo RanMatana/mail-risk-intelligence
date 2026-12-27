@@ -13,7 +13,7 @@ const extraction: Extraction = {
   sender: 'wrong@x.com', recipients: [], date: null, subject: null, summary: 'A vendor asks for payment.', requests: [],
   amounts: [], dates: [], accounts: [], links: [], mentions: [], attachments: [], quotes: [],
 }
-const answer: Assessment = { level: 'none', rationale: 'Routine.', tags: [], entities: [], relationships: [] }
+const answer: Assessment = { category: 'routine', level: 'none', rationale: 'Routine.', tags: [], entities: [], relationships: [] }
 
 const llm = new LlmClient({ baseUrl: 'http://llm.test/v1', model: 'm', apiKey: '', timeoutMs: 50 })
 const reply = (content: unknown, init?: ResponseInit) =>
@@ -108,4 +108,32 @@ test('invented amounts and relationships to unknown entities are dropped', () =>
   }, { extraction: { ...extraction, sender: null }, signals: [], orgDomains: [] })
   expect(result.entities.map((e) => e.name)).toEqual(['Ann', 'Meridian'])
   expect(result.relationships).toEqual([{ source: 'Ann', type: 'employed_by', target: 'Meridian', evidence: 'e' }])
+})
+
+test('the category sets a minimum level when the model underrates what it found', () => {
+  const context = { extraction, signals: [], orgDomains: [] }
+  expect(applyGuardrails({ ...answer, category: 'threat', level: 'medium' }, context)).toMatchObject({ level: 'high', agentLevel: 'medium' })
+  expect(applyGuardrails({ ...answer, category: 'routine', level: 'low' }, context).level).toBe('low')
+})
+
+test('a slightly misspelled address resolves to the one participant it can mean', () => {
+  const people = { ...extraction, sender: 'k.dubois.ext@partner.com', recipients: ['s.pillai@arcline.com'] }
+  const threat = { source: 'k.dubois@partner.com', type: 'threatens', target: 's.pillai@arcline.com', evidence: 'e' }
+  const result = applyGuardrails({ ...answer, category: 'threat', relationships: [threat] }, { extraction: people, signals: [], orgDomains: [] })
+  expect(result.relationships).toContainEqual({ ...threat, source: 'k.dubois.ext@partner.com' })
+  expect(result.entities.some((e) => e.name === 'k.dubois@partner.com')).toBe(false)
+})
+
+test('nobody but the sender is recorded as accusing or threatening', () => {
+  const result = applyGuardrails({
+    ...answer,
+    category: 'reported_misconduct',
+    entities: [{ name: 'Rob', type: 'person' }],
+    relationships: [
+      { source: 'Rob', type: 'accuses', target: 'hr@arcline.com', evidence: 'e' },
+      { source: 'a@x.com', type: 'accuses', target: 'Rob', evidence: 'e' },
+      { source: 'a@x.com', type: 'threatens', target: 'Rob', evidence: 'e' },
+    ],
+  }, { extraction: { ...extraction, sender: 'a@x.com', recipients: ['hr@arcline.com'] }, signals: [], orgDomains: [] })
+  expect(result.relationships.filter((r) => r.type !== 'uses_domain_of')).toEqual([{ source: 'a@x.com', type: 'accuses', target: 'Rob', evidence: 'e' }])
 })

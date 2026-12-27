@@ -15,11 +15,13 @@ Rules:
 - Use only what the email and its attachments say. Never guess. Use [] or null when something is absent.
 - summary: 1 or 2 neutral sentences saying who wants what from whom. Include any threat, pressure, secrecy or accusation.
 - requests: each thing the sender asks the recipient to do, as a short phrase. Statements are not requests.
-- amounts: every money amount exactly as written, with what it is for.
-- dates: every date, deadline or period exactly as written, with what it refers to.
+- amounts: every money amount exactly as written, with what it is for in at most 8 words.
+- dates: every date, deadline or period exactly as written, with what it refers to in at most 8 words.
 - accounts: bank accounts, routing numbers, invoice numbers and other references. id is only the number or code.
 - links: every URL exactly as written.
-- mentions: people, organizations and places named in the text. Names only: no email addresses, job titles, teams or products.
+- mentions: every person, organization and place named anywhere in the subject, body, signature or attachments.
+  Include names in a greeting or sign-off, and companies named only in passing. Names only: no email addresses, job titles, teams or products.
+  Example: "Hi Priya, the Oakfield merger closes Monday. Tom" gives Priya (person), Oakfield (organization), Tom (person).
 - attachments: one entry per attachment, with the exact filename and what it contains.
 - quotes: up to 4 short passages copied word for word that matter most to a compliance reviewer, such as pressure,
   secrecy, threats, intent, or changed payment details. Use [] for routine mail.`
@@ -41,5 +43,5 @@ function prompt(email: RawEmail): string {
     attachments: email.attachments.map((a) => ({ filename: a.filename, text: a.text.slice(0, MAX_ATTACHMENT) })),
   }
   // JSON plus escaped angle brackets: the email cannot close the tag it sits in.
-  return `<email>\n${JSON.stringify(content, null, 1).replace(/</g, '\\u003c')}\n</email>`
+  return `<email>\n${JSON.stringify(content).replace(/</g, '\\u003c')}\n</email>`
 }

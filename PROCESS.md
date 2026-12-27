@@ -26,3 +26,26 @@ during the work, not a summary written afterwards.
 
 ### Stage 1: foundation and storage
 - `.gitignore` and a gitleaks pre-commit hook came before the first line of code.
+
+### Stage 2: agents
+- First run on `qwen2.5:7b`: facts were good, but the graph had invented addresses, bare domains as organizations and
+  missing people. Fixed with code that resolves names, and clearer prompts.
+- That prompt change made risk levels **worse**. The agent wrote "clearly insider trading" and still answered `medium`,
+  and it read "no verified signals" on a normal invoice as a warning. An evaluation (`npm run eval`) was added at this
+  point, because reading ten outputs by eye had missed it.
+- The fix was a design change, not more prompt wording: the agent names a *category* of conduct, and code maps the
+  category to a minimum level. Small models are good at naming and poor at grading.
+- Five emails outside the seed data were added to check generalization. The rule-based fallback fails two of them
+  (harassment, bribery), which is the honest limit of keyword rules.
+- Two of the five helped shape the category definitions, so they no longer count as unseen.
+- Result with `qwen2.5:7b`: 15 of 15. Three more emails were then written and run once, without changing anything: 3 of 3.
+- Correct levels still hid wrong graph edges, such as the reported CFO "accusing" the compliance team. Code now allows
+  an accusation or a threat only from the sender. Model-written relationships remain the weakest part of the output.
+
+### Stage 3: API and ingestion
+- Tests run the whole stack over HTTP with the model switched off, so the failure path is the one tested most.
+
+### Stage 4: visual direction
+- One screen was mocked up with real content before any React code: [docs/design](docs/design).
+- Direction: color is reserved for risk, analysis is set in a sans serif and the original email in a serif, and the
+  text behind the verdict is marked in the email itself.

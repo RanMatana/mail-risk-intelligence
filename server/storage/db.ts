@@ -28,6 +28,7 @@ const SCHEMA = `
 
   CREATE TABLE IF NOT EXISTS assessments (
     email_id TEXT PRIMARY KEY,
+    category TEXT NOT NULL,
     level TEXT NOT NULL,
     agent_level TEXT NOT NULL,
     rationale TEXT NOT NULL,

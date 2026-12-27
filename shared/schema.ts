@@ -61,7 +61,22 @@ export const relationship = z.object({
 })
 export type Relationship = z.infer<typeof relationship>
 
+/**
+ * What kind of conduct the email shows. Small models name the conduct reliably but are timid about how bad it is,
+ * so the agent picks a category and CATEGORY_FLOOR turns it into a minimum level. The policy is code, not a prompt.
+ */
+export const RISK_CATEGORIES = [
+  'routine', 'unusual', 'payment_fraud', 'phishing', 'data_theft', 'market_abuse', 'threat', 'harassment', 'bribery', 'reported_misconduct',
+] as const
+export type RiskCategory = (typeof RISK_CATEGORIES)[number]
+
+export const CATEGORY_FLOOR: Record<RiskCategory, RiskLevel> = {
+  routine: 'none', unusual: 'low', payment_fraud: 'high', phishing: 'high', data_theft: 'high', market_abuse: 'high',
+  threat: 'high', harassment: 'medium', bribery: 'high', reported_misconduct: 'medium',
+}
+
 export const assessment = z.object({
+  category: z.enum(RISK_CATEGORIES),
   rationale: z.string(),
   level: riskLevel,
   tags: z.array(z.string()),
@@ -137,7 +152,8 @@ export interface EmailDetail extends EmailSummary {
   extraction: { data: Extraction; run: StageRun } | null
   assessment: {
     level: RiskLevel
-    /** What the agent said before signal floors were applied. */
+    category: RiskCategory
+    /** What the agent said before the floors of its category and the signals were applied. */
     agentLevel: RiskLevel
     rationale: string
     tags: string[]

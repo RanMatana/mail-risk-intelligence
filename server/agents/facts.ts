@@ -1,7 +1,7 @@
 import type { Extraction, RawEmail } from '../../shared/schema.ts'
 import { amountValue, entityKey } from '../storage/entityKey.ts'
 
-const AMOUNT = /(?:US)?[$€£₪]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:thousand|million|billion|[KMB])\b)?|\b(?:USD|EUR|GBP|ILS)\s?\d[\d,]*(?:\.\d+)?/gi
+const AMOUNT = /(?:US)?[$€£₪]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:thousand|million|billion|[KMB])\b)?|\b(?:USD|EUR|GBP|ILS)\s?\d[\d,]*(?:\.\d+)?|\b\d[\d,]*(?:\.\d+)?\s?(?:USD|EUR|GBP|ILS|dollars|euros|pounds|shekels)\b/gi
 const BANK_ACCOUNT = /\b(?:account|acct)\.?\s*(?:number|no\.?|ending(?:\s+in)?|#)?\s*[:#]?\s*(\d{4,17})\b/gi
 const IBAN = /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}\b/g
 const ROUTING = /\brouting\s*(?:number|no\.?|#)?\s*[:#]?\s*(\d{9})\b/gi
@@ -46,10 +46,10 @@ export function groundExtraction(output: Extraction, email: RawEmail): Extractio
     subject: email.subject ?? output.subject,
     amounts: uniqueBy([...output.amounts.filter((a) => sourceAmounts.has(amountId(a)) || (amountValue(a.text) !== null && inSource(a.text))), ...facts.amounts], amountId),
     // Code comes first: when both found an id, the pattern knows its kind better than the model.
-    accounts: uniqueBy([...facts.accounts, ...output.accounts.filter((a) => /\d/.test(a.id) && inSource(a.id))], accountId),
+    accounts: uniqueBy([...facts.accounts, ...output.accounts.filter((a) => /^#?[\w-]*\d[\w-]*$/.test(a.id) && inSource(a.id))], accountId),
     links: facts.links,
     dates: uniqueBy(output.dates.filter((d) => inSource(d.text)), (d) => normalize(d.text)),
-    mentions: uniqueBy(output.mentions.filter((m) => inSource(m.name) && !m.name.includes('@')), (m) => entityKey(m.type, m.name)),
+    mentions: uniqueBy(output.mentions.filter((m) => inSource(m.name) && !m.name.includes('@') && !/^[a-z]/.test(m.name)), (m) => entityKey(m.type, m.name)),
     attachments: output.attachments.filter((a) => email.attachments.some((source) => source.filename === a.filename)),
     quotes: [...new Set(output.quotes)].filter(inSource),
   }

@@ -11,10 +11,13 @@
     "build": "vite build",
     "start": "npm run build && node --env-file-if-exists=.env server/index.ts",
     "test": "vitest run",
+    "eval": "node --env-file-if-exists=.env server/eval/run.ts",
     "typecheck": "tsc --noEmit",
     "hooks": "git config core.hooksPath .githooks"
   },
   "dependencies": {
+    "@fontsource-variable/public-sans": "^6.0.1",
+    "@fontsource-variable/source-serif-4": "^6.0.1",
     "d3-force": "^3.0.1",
     "d3-selection": "^3.0.1",
     "d3-zoom": "^3.0.1",

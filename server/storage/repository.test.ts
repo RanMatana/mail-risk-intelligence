@@ -9,7 +9,7 @@ const run: StageRun = { engine: 'llm', model: 'test', attempts: 1, durationMs: 1
 const email: RawEmail = { from: 'A@x.com', to: ['b@y.com'], date: '2026-01-02T00:00:00Z', subject: 's', body: 'b', attachments: [] }
 const extraction = { sender: 'a@x.com', summary: 'first' } as Extraction
 const result = (over: Partial<FinalAssessment> = {}): FinalAssessment => ({
-  level: 'low', agentLevel: 'low', rationale: 'r', tags: ['t'], signals: [],
+  category: 'routine', level: 'low', agentLevel: 'low', rationale: 'r', tags: ['t'], signals: [],
   entities: [{ name: 'Meridian Corp', type: 'organization' }, { name: 'Ann', type: 'person' }],
   relationships: [{ source: 'Ann', type: 'employed_by', target: 'Meridian Corp', evidence: 'e' }],
   ...over,

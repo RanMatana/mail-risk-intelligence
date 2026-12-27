@@ -30,6 +30,6 @@ export function amountValue(text: string): number | null {
 function amountKey(text: string): string {
   const value = amountValue(text)
   if (value === null) return text
-  const currency = /€|eur/i.test(text) ? 'eur' : /£|gbp/i.test(text) ? 'gbp' : /₪|ils|nis/i.test(text) ? 'ils' : 'usd'
+  const currency = /€|eur/i.test(text) ? 'eur' : /£|gbp|pound/i.test(text) ? 'gbp' : /₪|ils|shekel/i.test(text) ? 'ils' : 'usd'
   return `${currency}:${value}`
 }
