@@ -62,3 +62,22 @@ during the work, not a summary written afterwards.
 - The browser console showed a CSP violation. The cause was zod in the browser bundle, probing for `eval`, because the UI
   imported one constant from the schema file. The constant moved to its own file, and the bundle lost a fifth of its size.
 - `npm run dev` ignored `PORT` for the page itself, so a preview on that port showed the API's 404. `PORT` now belongs to the page.
+
+### Stage 6: accessibility and security review
+- axe ran on five screens at four widths. It found skipped heading levels, content outside landmarks, a hidden label
+  that differed from the visible one, and no main heading on phones. By measurement, map nodes were 11 to 13 px on
+  a phone, too small to tap. Now 24 px or more.
+- A **separate agent** did the security review. It got the code and the threat model but not the opinion of the agent that
+  wrote the code. It reported nine problems with measurements, and all nine led to a change. The worst: one email with 20,000 spaces after
+  the word "account" froze the server, and froze it again after every restart.
+- Two findings were flaws in the idea, not in the code: a sender could backdate an email to escape the comparison with
+  earlier ones, and a phishing link behind innocent text was dropped before anyone looked at it.
+- One suggested fix was rejected: marking interrupted emails as failed on restart. With the slow patterns gone, it would only
+  punish people who restart the app.
+- While fixing, one more was found: a fraudster's second email would have seen the new bank account as already known.
+- The UI tests failed after an install with yarn. npm had been adding a missing dependency silently. It is now declared.
+
+### Stage 7: walkthrough video
+- The film follows one invoice through the system and then tours the screens. All app footage is recorded from the running app.
+- Recording it exposed two bugs that the tests had missed. Without the model, "$47,300, due" was read as `$47,300,`. On
+  phones and tablets the details panel of the map could not scroll, so part of it was out of reach. Both are fixed.
