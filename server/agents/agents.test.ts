@@ -26,6 +26,7 @@ test('facts with a fixed format are found without the model', () => {
   expect(facts.amounts.map((a) => a.text)).toEqual(['$47,300.00', '$1.2M'])
   expect(facts.accounts.map((a) => `${a.kind}:${a.id}`)).toEqual(['bank_account:9902', 'routing:044000037', 'invoice:NS-4471'])
   expect(facts.links).toEqual(['hxxp://a.com/x'])
+  expect(findFacts('Pay $47,300, or 1,200, dollars, or USD 5,000, today').amounts.map((a) => a.text)).toEqual(['$47,300', 'USD 5,000'])
 })
 
 test('grounding drops invented facts, adds missed ones and keeps the real headers', () => {

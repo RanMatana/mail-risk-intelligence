@@ -3,7 +3,7 @@ import { amountValue, entityKey } from '../storage/entityKey.ts'
 
 // These run on hostile text. Repeats next to each other are bounded, so matching time stays linear.
 
-const AMOUNT = /(?:US)?[$€£₪]\s?\d[\d,]*(?:\.\d+)?(?:\s?(?:thousand|million|billion|[KMB])\b)?|\b(?:USD|EUR|GBP|ILS)\s?\d[\d,]*(?:\.\d+)?|(?<![\d,])\b\d[\d,]*(?:\.\d+)?\s?(?:USD|EUR|GBP|ILS|dollars|euros|pounds|shekels)\b/gi
+const AMOUNT = /(?:US)?[$€£₪]\s?\d+(?:,\d+)*(?:\.\d+)?(?:\s?(?:thousand|million|billion|[KMB])\b)?|\b(?:USD|EUR|GBP|ILS)\s?\d+(?:,\d+)*(?:\.\d+)?|(?<![\d,])\b\d+(?:,\d+)*(?:\.\d+)?\s?(?:USD|EUR|GBP|ILS|dollars|euros|pounds|shekels)\b/gi
 const BANK_ACCOUNT = /\b(?:account|acct)\.?\s{0,3}(?:number|no\.?|ending(?:\s{1,3}in)?|#)?\s{0,3}[:#]?\s{0,3}(\d{4,17})\b/gi
 const IBAN = /\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){3,7}\b/g
 const ROUTING = /\brouting\s{0,3}(?:number|no\.?|#)?\s{0,3}[:#]?\s{0,3}(\d{9})\b/gi
