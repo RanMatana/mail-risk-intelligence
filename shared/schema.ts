@@ -1,12 +1,13 @@
 import { z } from 'zod'
+import { RISK_LEVELS, type RiskLevel } from './levels.ts'
+
+export { maxLevel, RISK_LEVELS, type RiskLevel } from './levels.ts'
 
 // Contracts shared by the agents, the API and the UI.
 // The two agent schemas are also sent to the model as JSON Schema, so every field is required
 // (nullable instead of optional): strict structured output does not support optional fields.
 
-export const RISK_LEVELS = ['none', 'low', 'medium', 'high'] as const
 export const riskLevel = z.enum(RISK_LEVELS)
-export type RiskLevel = z.infer<typeof riskLevel>
 
 export const ENTITY_TYPES = ['person', 'mailbox', 'organization', 'amount', 'account', 'location'] as const
 export const entityType = z.enum(ENTITY_TYPES)
@@ -185,6 +186,3 @@ export interface Health {
 export interface ApiError {
   error: { code: string; message: string }
 }
-
-export const maxLevel = (a: RiskLevel, b: RiskLevel): RiskLevel =>
-  RISK_LEVELS.indexOf(a) >= RISK_LEVELS.indexOf(b) ? a : b

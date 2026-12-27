@@ -7,7 +7,7 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "dev": "concurrently -k -n api,web \"node --watch --env-file-if-exists=.env server/index.ts\" \"vite\"",
+    "dev": "concurrently -k -n api,web \"node --watch --env-file-if-exists=.env server/index.ts --dev\" \"vite\"",
     "build": "vite build",
     "start": "npm run build && node --env-file-if-exists=.env server/index.ts",
     "test": "vitest run",
@@ -16,8 +16,7 @@
     "hooks": "git config core.hooksPath .githooks"
   },
   "dependencies": {
-    "@fontsource-variable/public-sans": "^6.0.1",
-    "@fontsource-variable/source-serif-4": "^6.0.1",
+    "@fontsource-variable/geist": "^6.0.1",
     "d3-force": "^3.0.1",
     "d3-selection": "^3.0.1",
     "d3-zoom": "^3.0.1",
@@ -29,6 +28,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/d3-force": "^3.0.10",
     "@types/d3-selection": "^3.0.14",
     "@types/d3-zoom": "^3.0.9",
@@ -38,6 +39,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "concurrently": "^10.1.0",
+    "jsdom": "^31.3.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

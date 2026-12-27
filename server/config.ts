@@ -1,7 +1,10 @@
 const env = process.env
 
+// In development PORT belongs to the page you open (Vite), and the API sits behind it on API_PORT.
+const isDev = process.argv.includes('--dev')
+
 export const config = {
-  port: Number(env.PORT || 3001),
+  port: Number((isDev ? env.API_PORT : env.PORT) || 3001),
   dbPath: env.DB_PATH || 'data/mail-risk.db',
   orgDomains: (env.ORG_DOMAINS || 'arcline.com').split(',').map((d) => d.trim().toLowerCase()).filter(Boolean),
   llm: {
