@@ -49,3 +49,16 @@ during the work, not a summary written afterwards.
 - One screen was mocked up with real content before any React code: [docs/design](docs/design).
 - Direction: color is reserved for risk, analysis is set in a sans serif and the original email in a serif, and the
   text behind the verdict is marked in the email itself.
+- **The human rejected this direction**: "it does not feel like a product". Fair: it was three columns of text, and the
+  proof behind a verdict was described instead of shown.
+- The second version is a clickable prototype filled with real model output. It groups mail by risk and gives each kind of
+  risk its own proof: payments side by side, the letters that differ in a fake domain, the path out of the company.
+  The human approved it.
+
+### Stage 5: React UI
+- The prototype's styles became the app's stylesheet. The components were written against the shared API types.
+- The proofs needed values the API did not return, only sentences. Signals now carry structured `evidence`.
+- Seeing real output on the map exposed a flaw no test covered: invoice numbers were drawn as bank accounts. Fixed, with a test.
+- The browser console showed a CSP violation. The cause was zod in the browser bundle, probing for `eval`, because the UI
+  imported one constant from the schema file. The constant moved to its own file, and the bundle lost a fifth of its size.
+- `npm run dev` ignored `PORT` for the page itself, so a preview on that port showed the API's 404. `PORT` now belongs to the page.

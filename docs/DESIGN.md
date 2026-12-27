@@ -26,7 +26,7 @@ paste / file / seed -> ingestion -> SQLite (queued)
 | Backend | Node, Express, TypeScript | FastAPI | One language, and one set of Zod contracts from model output to UI |
 | Storage | SQLite built into Node | JSON file, Postgres | Real queries for the graph with nothing to install |
 | LLM | Any OpenAI-compatible endpoint, local Ollama by default | One vendor SDK | Mail stays on the machine, and Groq is only a config change |
-| Styling | CSS Modules on design tokens | Tailwind, UI kit | Scoped styles and one place for color, type and spacing |
+| Styling | One plain CSS file on design tokens | CSS Modules, Tailwind, UI kit | About ten components share most of their classes, so scoping would add files and solve nothing |
 | Graph | SVG with d3-force and d3-zoom | Canvas graph libraries | Nodes are real elements, so keyboard and screen readers work |
 
 ## Rules the pipeline follows
