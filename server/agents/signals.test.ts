@@ -20,7 +20,15 @@ test.each([
   ['mail.arcline.com', null],
   ['northgate-suppliers.com', null],
   ['partnerlogistics.com', null],
+  ['arc1ine.com', 'arcline.com'],
+  ['acrline.com', 'arcline.com'],
+  ['arcline.co', 'arcline.com'],
+  ['xn--arclne-q9a.com', 'arcline.com'],
   ['airlines.com', null],
+  ['airline.com', null],
+  ['archive.org', null],
+  ['caroline.com', null],
+  ['decline.io', null],
 ])('imitatedDomain(%s) is %s', (domain, expected) => {
   expect(imitatedDomain(domain, ORG)).toBe(expected)
 })
@@ -51,6 +59,10 @@ test('defanged lookalike links and broken links are handled', () => {
   expect(codes(mail({ links: ['hxxp://arclline-portal-secure.com/reset?id=1', 'http://['] }), '', [], ORG)).toEqual(['lookalike_link'])
   const [signal] = detectSignals(mail({ sender: 'ceo@arclne-corp.com' }), '', [], ORG)
   expect(signal?.evidence).toEqual({ kind: 'lookalike', expected: 'arcline.com', actual: 'arclne-corp.com' })
+})
+
+test('a link to an ordinary site with a similar name is not a signal', () => {
+  expect(codes(mail({ links: ['https://archive.org/details/x', 'https://www.airline.com/booking'] }), '', [], ORG)).toEqual([])
 })
 
 test('company mail to a personal mailbox is noted at the lowest level', () => {

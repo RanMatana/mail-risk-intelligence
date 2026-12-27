@@ -19,29 +19,27 @@ export function organizationName(domain: string): string {
 
 /**
  * The organisation domain that `domain` imitates, or null.
- * Catches misspellings (arclne.com) and the real name on a foreign domain (arcline-pay.com).
+ * Catches one slip (arclne.com, acrline.com) and the real name on a foreign domain (arcline-pay.com).
+ * Two slips would catch a little more fraud, but also ordinary names: archive.org is two away from arcline.
  */
 export function imitatedDomain(domain: string, orgDomains: string[]): string | null {
   if (isOrgDomain(domain, orgDomains)) return null
   const words = domain.split(/[.-]/)
   return orgDomains.find((org) => {
     const name = registeredLabel(org)
-    const tolerance = name.length >= 6 ? 2 : name.length >= 4 ? 1 : 0
-    return words.some((word) => Math.abs(word.length - name.length) <= tolerance && editDistance(word, name) <= tolerance)
+    return words.some((word) => word === name || (name.length >= 4 && isOneSlipAway(word, name)))
   }) ?? null
 }
 
 // shortcut: assumes a one-part suffix (.com, not .co.uk), use the public suffix list if that matters.
 const registeredLabel = (domain: string): string => domain.split('.').at(-2) ?? domain
 
-function editDistance(a: string, b: string): number {
-  let previous = Array.from({ length: b.length + 1 }, (_, i) => i)
-  for (let i = 1; i <= a.length; i++) {
-    const current = [i]
-    for (let j = 1; j <= b.length; j++) {
-      current[j] = Math.min(previous[j]! + 1, current[j - 1]! + 1, previous[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1))
-    }
-    previous = current
-  }
-  return previous[b.length]!
+/** True when one letter was added, dropped or replaced, or two neighbours were swapped. */
+function isOneSlipAway(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  const [restA, restB] = [a.slice(i), b.slice(i)]
+  return restA.slice(1) === restB || restA === restB.slice(1) || restA.slice(1) === restB.slice(1)
+    || (restA[0] === restB[1] && restA[1] === restB[0] && restA.slice(2) === restB.slice(2))
 }
